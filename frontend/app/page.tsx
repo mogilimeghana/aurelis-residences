@@ -1,19 +1,18 @@
-
 "use client";
 
 import { useState } from "react";
 import BuildingScene from "@/components/three/BuildingScene";
-import type {
-  FloorSelection,
-} from "@/components/three/Tower";
+import type { FloorSelection } from "@/components/three/Tower";
+import FloorPlan from "@/components/property/FloorPlan";
 
 export default function Home() {
-  const [selectedFloor, setSelectedFloor] =
-    useState<FloorSelection | null>(null);
+  const [selectedFloor, setSelectedFloor] = useState<FloorSelection | null>(
+    null,
+  );
+  const [showFloorPlan, setShowFloorPlan] = useState(false);
 
   return (
     <main className="relative h-dvh w-full overflow-hidden bg-[#17252f]">
-
       {/* Interactive 3D scene */}
       <div className="absolute inset-0">
         <BuildingScene
@@ -24,7 +23,6 @@ export default function Home() {
 
       {/* Project branding */}
       <header className="pointer-events-none absolute left-0 top-0 z-10 w-full bg-gradient-to-b from-black/60 to-transparent p-6 md:p-10">
-
         <p className="text-xs tracking-[0.5em] text-[#e2cda5]">
           LUXURY RESIDENTIAL COLLECTION
         </p>
@@ -33,14 +31,11 @@ export default function Home() {
           AURELIS
         </h1>
 
-        <p className="mt-1 text-xs tracking-[0.5em] text-white">
-          RESIDENCES
-        </p>
+        <p className="mt-1 text-xs tracking-[0.5em] text-white">RESIDENCES</p>
 
         <p className="mt-4 text-sm text-white/80">
           Elevated Living. Extraordinary Perspectives.
         </p>
-
       </header>
 
       {/* Floor selection panel */}
@@ -49,9 +44,7 @@ export default function Home() {
           PROPERTY EXPLORER
         </p>
 
-        <h2 className="mt-2 font-serif text-xl">
-          Select a floor
-        </h2>
+        <h2 className="mt-2 font-serif text-xl">Select a floor</h2>
 
         <div className="mt-4 grid grid-cols-2 gap-2">
           {(["A", "B"] as const).map((tower) => (
@@ -75,45 +68,44 @@ export default function Home() {
         </div>
 
         <div className="mt-4 grid grid-cols-4 gap-1">
-          {Array.from({ length: 20 }, (_, i) => 20 - i).map(
-            (floor) => (
-              <button
-                key={floor}
-                onClick={() =>
-                  setSelectedFloor({
-                    tower: selectedFloor?.tower ?? "A",
-                    floor,
-                  })
-                }
-                className={`rounded border py-2 text-xs transition ${
-                  selectedFloor?.floor === floor
-                    ? "border-[#d4b77c] bg-[#d4b77c] text-black"
-                    : "border-white/10 hover:bg-white/10"
-                }`}
-              >
-                {floor}
-              </button>
-            )
-          )}
+          {Array.from({ length: 20 }, (_, i) => 20 - i).map((floor) => (
+            <button
+              key={floor}
+              onClick={() =>
+                setSelectedFloor({
+                  tower: selectedFloor?.tower ?? "A",
+                  floor,
+                })
+              }
+              className={`rounded border py-2 text-xs transition ${
+                selectedFloor?.floor === floor
+                  ? "border-[#d4b77c] bg-[#d4b77c] text-black"
+                  : "border-white/10 hover:bg-white/10"
+              }`}
+            >
+              {floor}
+            </button>
+          ))}
         </div>
 
         {selectedFloor && (
           <div className="mt-4 border-t border-white/20 pt-4">
-            <p className="text-xs text-[#d4b77c]">
-              SELECTED PROPERTY
-            </p>
+            <p className="text-xs text-[#d4b77c]">SELECTED PROPERTY</p>
 
-            <h3 className="mt-1 text-lg">
-              Tower {selectedFloor.tower}
-            </h3>
+            <h3 className="mt-1 text-lg">Tower {selectedFloor.tower}</h3>
 
-            <p className="text-sm text-white/70">
-              Floor {selectedFloor.floor}
-            </p>
+            <p className="text-sm text-white/70">Floor {selectedFloor.floor}</p>
 
             <p className="mt-2 text-xs text-white/60">
               4 residential apartments
             </p>
+
+            <button
+              onClick={() => setShowFloorPlan(true)}
+              className="mt-4 w-full rounded-md bg-[#d4b77c] px-3 py-3 text-xs font-semibold text-[#17252f] transition hover:bg-[#ead09a]"
+            >
+              View Floor Plan
+            </button>
 
             <button
               onClick={() => setSelectedFloor(null)}
@@ -123,7 +115,6 @@ export default function Home() {
             </button>
           </div>
         )}
-
       </aside>
 
       {/* Interaction instructions */}
@@ -131,6 +122,14 @@ export default function Home() {
         Drag to rotate · Scroll to zoom · Click a floor
       </div>
 
+      {/* Interactive apartment floor plan */}
+      {showFloorPlan && selectedFloor && (
+        <FloorPlan
+          key={`${selectedFloor.tower}-${selectedFloor.floor}`}
+          selection={selectedFloor}
+          onBack={() => setShowFloorPlan(false)}
+        />
+      )}
     </main>
   );
 }
